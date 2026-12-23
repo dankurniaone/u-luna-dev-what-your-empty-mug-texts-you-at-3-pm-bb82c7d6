@@ -1,26 +1,27 @@
 import os
+from pathlib import Path
 
-LINE = "3pm. you've lifted me empty 3 times since 2:30. optimism isn't coffee. refill me before lift four."
+LINE = (
+    "3pm. i'm your mug. your coffee subscription expired at 11:42. "
+    "it included one (1) working personality. "
+    "renew by refill, or take the 4pm call as-is."
+)
 
 
-def main():
-    destinations = []
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if output_dir:
-        destinations.append(os.path.join(output_dir, "entry.txt"))
-    destinations.append("/output/entry.txt")
-    destinations.append(os.path.join(".", "output", "entry.txt"))
-
-    for path in destinations:
+def write_entry():
+    paths = []
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if out_dir:
+        paths.append(Path(out_dir) / "entry.txt")
+    paths.append(Path("/output/entry.txt"))
+    paths.append(Path("./output/entry.txt"))
+    for path in paths:
         try:
-            parent = os.path.dirname(path)
-            if parent:
-                os.makedirs(parent, exist_ok=True)
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(LINE)
-        except Exception:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(LINE, encoding="utf-8")
+        except OSError:
             pass
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
