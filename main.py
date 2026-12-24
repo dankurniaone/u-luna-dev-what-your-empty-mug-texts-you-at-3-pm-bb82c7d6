@@ -1,27 +1,34 @@
-import os
-from pathlib import Path
+"""Empty mug, 3 pm: prints the entry and writes entry.txt where it can.
 
-LINE = (
-    "3pm. i'm your mug. your coffee subscription expired at 11:42. "
-    "it included one (1) working personality. "
-    "renew by refill, or take the 4pm call as-is."
-)
+Outputs are guarded so a missing or unwritable directory never
+stops the line itself from printing.
+"""
+
+import os
+
+LINE = "i'm not mad. just your empty mug who saw you refill your water bottle twice since 2:30. twice. it's 3. my turn. refill me or don't. (do.)"
 
 
 def write_entry():
-    paths = []
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if out_dir:
-        paths.append(Path(out_dir) / "entry.txt")
-    paths.append(Path("/output/entry.txt"))
-    paths.append(Path("./output/entry.txt"))
-    for path in paths:
+    targets = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        targets.append(env_dir)
+    targets.extend(["/output", "./output"])
+    for directory in targets:
         try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(LINE, encoding="utf-8")
+            os.makedirs(directory, exist_ok=True)
+            path = os.path.join(directory, "entry.txt")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(LINE)
         except OSError:
-            pass
+            continue
+
+
+def main():
+    print(LINE)
+    write_entry()
 
 
 if __name__ == "__main__":
-    write_entry()
+    main()
